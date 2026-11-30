@@ -18,7 +18,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
-import java.util.regex.Pattern;
 
 @Mod(MOTDoftheDay.MODID)
 public class MOTDoftheDay {
@@ -40,9 +39,6 @@ public class MOTDoftheDay {
 
     private static ScheduledFuture<?> changeTaskFuture;
     private static String currentMotd;
-
-    private static final Pattern HEX_CODE = Pattern.compile("&#([0-9a-fA-F]{6})");
-    private static final Pattern COLOUR_CODE = Pattern.compile("&([0-9a-fk-orA-FK-OR])");
 
     public MOTDoftheDay(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener(this::commonSetup);
@@ -93,26 +89,13 @@ public class MOTDoftheDay {
         currentMotd = motd;
     }
 
+    /**
+     * Gives the server the raw MOTD text (with "&" codes). The colours are applied when the
+     * server builds its status response, see MinecraftServerMixin and MotdFormatter.
+     */
     public static void updateServerMotd() {
-        minecraftServer.setMotd(translateColourCodes(currentMotd));
-    }
-
-    public static String translateColourCodes(String text) {
-        if (text == null) {
-            return null;
-        }
-
-        String translated = HEX_CODE.matcher(text).replaceAll(match -> {
-            StringBuilder builder = new StringBuilder("§x");
-
-            for (char digit : match.group(1).toCharArray()) {
-                builder.append('§').append(digit);
-            }
-
-            return builder.toString();
-        });
-
-        return COLOUR_CODE.matcher(translated).replaceAll("§$1");
+        minecraftServer.setMotd(currentMotd);
+        minecraftServer.invalidateStatus();
     }
 
     public static void runChangeTask() {
