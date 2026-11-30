@@ -94,7 +94,7 @@ public class MOTDoftheDay {
     }
 
     public static void updateServerMotd() {
-        minecraftServer.setMotd(currentMotd);
+        minecraftServer.setMotd(translateColourCodes(currentMotd));
     }
 
     public static String translateColourCodes(String text) {
